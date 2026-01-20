@@ -44,6 +44,10 @@
     <color name="btn_main_start">#FFD700</color>
     <color name="btn_main_end">#FF8C00</color>
 
+    <!-- 原有颜色保留，新增以下3个 -->
+    <color name="glass_card_bg_dark">#222222</color>       <!-- 已读卡片背景 -->
+    <color name="glass_card_bg_pressed">#383838</color>   <!-- 卡片按压背景 -->
+
     <!-- 个人主页花哨配色 -->
     <color name="mine_bg_start">#FF0D0D1A</color> <!-- 深夜黑 -->
     <color name="mine_bg_end">#FF1A1A2E</color>   <!-- 深紫黑 -->
