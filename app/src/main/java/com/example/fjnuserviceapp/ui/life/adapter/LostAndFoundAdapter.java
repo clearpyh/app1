@@ -1,70 +1,104 @@
 package com.example.fjnuserviceapp.ui.life.adapter;
 
-import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
+
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.fjnuserviceapp.R;
 import com.example.fjnuserviceapp.base.entity.LostAndFound;
-import com.example.fjnuserviceapp.databinding.ItemLostAndFoundBinding;
+import com.example.fjnuserviceapp.ui.life.detail.LostPublishActivity;
+import com.example.fjnuserviceapp.utils.DataStorageUtil;
+import com.example.fjnuserviceapp.utils.TimeUtils;
 
-public class LostAndFoundAdapter extends ListAdapter<LostAndFound, LostAndFoundAdapter.VH> {
+import java.util.List;
 
-    private static final DiffUtil.ItemCallback<LostAndFound> CB =
-            new DiffUtil.ItemCallback<LostAndFound>() {
-                @Override
-                public boolean areItemsTheSame(@NonNull LostAndFound old,
-                                               @NonNull LostAndFound now) {
-                    return old.getId().equals(now.getId());
-                }
-                @SuppressLint("DiffUtilEquals")
-                @Override
-                public boolean areContentsTheSame(@NonNull LostAndFound old,
-                                                  @NonNull LostAndFound now) {
-                    return old.equals(now);
-                }
-            };
+public class LostAndFoundAdapter extends RecyclerView.Adapter<LostAndFoundAdapter.ViewHolder> {
+
+    private List<LostAndFound> items;
+    private final OnItemClickListener listener;
+    private Context context;
 
     public interface OnItemClickListener {
-        void onClick(LostAndFound item);
+        void onItemClick(LostAndFound item);
     }
 
-    private final Context context;
-    private OnItemClickListener listener;
-
-    public LostAndFoundAdapter(Context context) {
-        super(CB);
-        this.context = context;
+    public LostAndFoundAdapter(List<LostAndFound> items, OnItemClickListener listener) {
+        this.items = items;
+        this.listener = listener;
     }
-
-    public void setOnItemClickListener(OnItemClickListener l) { this.listener = l; }
 
     @NonNull
     @Override
-    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new VH(ItemLostAndFoundBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        context = parent.getContext();
+        return new ViewHolder(LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_lost_and_found, parent, false));
     }
 
     @Override
-    public void onBindViewHolder(@NonNull VH holder, int position) {
-        LostAndFound item = getItem(position);
-        holder.bind(item);
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onClick(item);
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        LostAndFound item = items.get(position);
+        holder.tvTitle.setText(item.getTitle());
+        holder.tvDesc.setText(item.getDesc());
+        holder.tvTime.setText(TimeUtils.formatTime(item.getTime()));
+
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
+
+        // 长按编辑/删除（仅自己发布的）
+        holder.itemView.setOnLongClickListener(v -> {
+            String currentUserId = getCurrentUserId();
+            if (currentUserId.equals(item.getUserId())) {
+                new AlertDialog.Builder(context)
+                        .setTitle("操作")
+                        .setItems(new String[]{"编辑", "删除"}, (d, which) -> {
+                            if (which == 0) {
+                                Intent intent = new Intent(context, LostPublishActivity.class);
+                                intent.putExtra("edit_mode", true);
+                                intent.putExtra("item_id", item.getId());
+                                context.startActivity(intent);
+                            } else {
+                                items.remove(item);
+                                notifyItemRemoved(position);
+                                DataStorageUtil.saveLostItems(context, items);
+                            }
+                        })
+                        .show();
+                return true;
+            }
+            return false;
         });
     }
 
-    static class VH extends RecyclerView.ViewHolder {
-        private final ItemLostAndFoundBinding b;
-        VH(ItemLostAndFoundBinding b) { super(b.getRoot()); this.b = b; }
-        void bind(LostAndFound item) {
-            b.tvTitle.setText(item.getTitle().isEmpty() ? "无标题" : item.getTitle());
-            b.tvDesc.setText(item.getDesc().isEmpty() ? "暂无描述" : item.getDesc());
-            b.tvTime.setText(String.valueOf(item.getTime()));
+    private String getCurrentUserId() {
+        return "user_123"; // 实际可用 SharedPreferences 存真实 ID
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    // ✅ 关键修复：方法名从 updateList 改为 updateData
+    public void updateData(List<LostAndFound> newList) {
+        this.items = newList;
+        notifyDataSetChanged();
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        TextView tvTitle, tvDesc, tvTime;
+
+        ViewHolder(View itemView) {
+            super(itemView);
+            tvTitle = itemView.findViewById(R.id.tvTitle);
+            tvDesc = itemView.findViewById(R.id.tvDesc);
+            tvTime = itemView.findViewById(R.id.tvTime);
         }
     }
 }

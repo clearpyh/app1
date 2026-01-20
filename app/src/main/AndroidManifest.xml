@@ -43,10 +43,14 @@
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
 
         <!-- ========== 生活模块新增页面 ========== -->
-        <activity android:name=".ui.life.detail.LostPublishActivity" />
-        <activity android:name=".ui.life.detail.LostSearchActivity" />
-        <activity android:name=".ui.life.ChatActivity" />
-        <activity android:name=".ui.life.IdlePublishActivity" />
+        <activity android:name=".ui.life.detail.LostPublishActivity" android:exported="false" />
+        <activity android:name=".ui.life.detail.LostSearchActivity" android:exported="false" />
+        <activity android:name=".ui.life.detail.ChatActivity" android:exported="false" />
+        <activity android:name=".ui.life.detail.IdlePublishActivity" android:exported="false" />
+
+        <!-- 详情页（修复闪退的关键） -->
+        <activity android:name=".ui.life.detail.LostAndFoundDetailActivity" android:exported="false" />
+        <activity android:name=".ui.life.detail.IdleTradeDetailActivity" android:exported="false" />
 
     </application>
 </manifest>

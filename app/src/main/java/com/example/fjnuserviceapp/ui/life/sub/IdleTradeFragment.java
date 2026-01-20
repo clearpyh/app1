@@ -1,4 +1,4 @@
-package com.example.fjnuserviceapp.ui.life;
+package com.example.fjnuserviceapp.ui.life.sub;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,7 +10,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import com.example.fjnuserviceapp.base.entity.IdleItem;
 import com.example.fjnuserviceapp.databinding.FragmentIdleTradeBinding;
 import com.example.fjnuserviceapp.ui.life.adapter.IdleTradeAdapter;
 import com.example.fjnuserviceapp.ui.life.detail.IdleTradeDetailActivity;
@@ -39,7 +38,7 @@ public class IdleTradeFragment extends Fragment {
 
         // 新增：闲置发布入口
         binding.btnPublish.setOnClickListener(v ->
-                startActivity(new Intent(getContext(), com.example.fjnuserviceapp.ui.life.IdlePublishActivity.class)));
+                startActivity(new Intent(getContext(), com.example.fjnuserviceapp.ui.life.detail.IdlePublishActivity.class)));
     }
 
     private void initView() {

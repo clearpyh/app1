@@ -1,4 +1,4 @@
-package com.example.fjnuserviceapp.ui.life;
+package com.example.fjnuserviceapp.ui.life.detail;
 
 import android.os.Bundle; import android.text.TextUtils; import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity; import com.example.fjnuserviceapp.base.entity.IdleItem;

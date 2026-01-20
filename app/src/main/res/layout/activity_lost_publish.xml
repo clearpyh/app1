@@ -1,65 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:padding="16dp"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
 
     <Button
         android:id="@+id/btnBack"
-        android:text="返回"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:text="返回" />
 
     <EditText
         android:id="@+id/etTitle"
-        android:hint="物品名称 *"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="12dp"
+        android:hint="物品名称 *" />
 
     <EditText
         android:id="@+id/etDesc"
-        android:hint="详细描述"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:hint="详细描述" />
 
     <EditText
         android:id="@+id/etLocation"
-        android:hint="丢失/拾得地点"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:hint="丢失/拾得地点" />
 
     <EditText
         android:id="@+id/etContact"
-        android:hint="联系方式 *"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:hint="联系方式 *" />
 
     <RadioGroup
-        android:orientation="horizontal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp">
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
 
         <RadioButton
             android:id="@+id/radioLost"
-            android:text="丢失"
-            android:checked="true" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="丢失" />
 
         <RadioButton
             android:id="@+id/radioFound"
-            android:text="拾得"
-            android:layout_marginStart="16dp" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="拾得" />
     </RadioGroup>
 
     <Button
         android:id="@+id/btnSubmit"
-        android:text="发布"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" />
+        android:layout_marginTop="16dp"
+        android:text="发布" />
 </LinearLayout>

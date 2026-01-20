@@ -5,75 +5,71 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import com.example.fjnuserviceapp.databinding.FragmentLostAndFoundBinding;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.fjnuserviceapp.R;
+import com.example.fjnuserviceapp.base.entity.LostAndFound;
 import com.example.fjnuserviceapp.ui.life.adapter.LostAndFoundAdapter;
 import com.example.fjnuserviceapp.ui.life.detail.LostAndFoundDetailActivity;
 import com.example.fjnuserviceapp.ui.life.detail.LostPublishActivity;
 import com.example.fjnuserviceapp.ui.life.detail.LostSearchActivity;
-import com.example.fjnuserviceapp.ui.life.viewmodel.LifeViewModel;
+import com.example.fjnuserviceapp.utils.DataStorageUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class LostAndFoundFragment extends Fragment {
 
-    private FragmentLostAndFoundBinding binding;
-    private LifeViewModel viewModel;
     private LostAndFoundAdapter adapter;
+    private final ActivityResultLauncher<Intent> publishLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> loadData()
+    );
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        binding = FragmentLostAndFoundBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_lost_and_found, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        initView();
-        initViewModel();
 
-        // 新增：失物发布入口
-        binding.btnPublish.setOnClickListener(v ->
-                startActivity(new Intent(getContext(), LostPublishActivity.class)));
+        RecyclerView rvLost = view.findViewById(R.id.rvLost);
+        Button btnPublish = view.findViewById(R.id.btnPublish);
+        Button btnSearch = view.findViewById(R.id.btnSearch);
 
-        // 新增：失物查询入口
-        binding.btnSearch.setOnClickListener(v ->
-                startActivity(new Intent(getContext(), LostSearchActivity.class)));
-    }
+        btnPublish.setOnClickListener(v ->
+                publishLauncher.launch(new Intent(getContext(), LostPublishActivity.class))
+        );
 
-    private void initView() {
-        binding.rvLost.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new LostAndFoundAdapter(getContext());
-        binding.rvLost.setAdapter(adapter);
-        adapter.setOnItemClickListener(item -> {
-            if (getContext() == null || item == null) return;
+        btnSearch.setOnClickListener(v ->
+                startActivity(new Intent(getContext(), LostSearchActivity.class))
+        );
+
+        adapter = new LostAndFoundAdapter(new ArrayList<>(), item -> {
             Intent intent = new Intent(getContext(), LostAndFoundDetailActivity.class);
-            intent.putExtra("id", item.getId());
-            intent.putExtra("title", item.getTitle());
-            intent.putExtra("desc", item.getDesc());
-            intent.putExtra("location", item.getLocation());
-            intent.putExtra("contact", item.getContact());
-            intent.putExtra("time", item.getTime());
-            intent.putExtra("category", item.getCategory());
+            intent.putExtra("item_id", item.getId());
             startActivity(intent);
         });
+
+        rvLost.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvLost.setAdapter(adapter);
+
+        loadData();
     }
 
-    private void initViewModel() {
-        viewModel = new ViewModelProvider(this).get(LifeViewModel.class);
-        viewModel.getLostAndFound().observe(getViewLifecycleOwner(), list -> adapter.submitList(list));
-        viewModel.loadLostAndFound();
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
+    private void loadData() {
+        List<LostAndFound> items = DataStorageUtil.loadLostItems(requireContext());
+        adapter.updateData(items);
     }
 }
